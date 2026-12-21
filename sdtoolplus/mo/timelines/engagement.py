@@ -394,10 +394,13 @@ async def update_engagement(
                 job_function=job_function_uuid,
                 fraction=_get_mo_fraction(desired_eng_timeline, start),
             )
-            # Only send the explicit manager if it is set, since writing null
-            # prevents MO from consolidating the validity with its neighbours
+            # Only send the explicit manager and title if they are set, since
+            # writing null prevents MO from consolidating the validity with its
+            # neighbours
             if validity.explicit_manager is not None:
                 payload.explicit_manager = validity.explicit_manager.uuid
+            if validity.title is not None:
+                payload.title = validity.title.uuid
             logger.info(
                 "Update engagement in validity interval",
                 payload=payload.dict(),
