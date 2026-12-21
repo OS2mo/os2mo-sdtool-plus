@@ -5,21 +5,27 @@ class AccessLogModel(str, Enum):
     ACCESS_LOG = "ACCESS_LOG"
     ACTOR = "ACTOR"
     PERSON = "PERSON"
+    CPR_LOOKUP = "CPR_LOOKUP"
     FACET = "FACET"
+    FILE = "FILE"
     IT_SYSTEM = "IT_SYSTEM"
     CLASS = "CLASS"
     ORGANISATION = "ORGANISATION"
     ORGANISATION_UNIT = "ORGANISATION_UNIT"
     ORGANISATION_FUNCTION = "ORGANISATION_FUNCTION"
+    REGISTRATION = "REGISTRATION"
 
 
 class Collection(str, Enum):
+    AccessLog = "AccessLog"
     Address = "Address"
     Association = "Association"
     Class = "Class"
     Employee = "Employee"
     Engagement = "Engagement"
     Facet = "Facet"
+    File = "File"
+    FullEvent = "FullEvent"
     ITSystem = "ITSystem"
     ITUser = "ITUser"
     KLE = "KLE"
@@ -52,16 +58,6 @@ class GraphQLVersion(str, Enum):
     VERSION_28 = "VERSION_28"
     VERSION_29 = "VERSION_29"
     VERSION_30 = "VERSION_30"
-
-
-class HardcodedActor(str, Enum):
-    NO_AUTH = "NO_AUTH"
-    LEGACY_AUTH = "LEGACY_AUTH"
-    BEFORE_ACTOR = "BEFORE_ACTOR"
-    LORA_USER = "LORA_USER"
-    UNABLE_TO_PARSE_TOKEN = "UNABLE_TO_PARSE_TOKEN"
-    MISSING_UUID_ON_TOKEN = "MISSING_UUID_ON_TOKEN"
-    NO_AUTH_MIDDLEWARE = "NO_AUTH_MIDDLEWARE"
 
 
 class Mutator(str, Enum):
@@ -139,6 +135,9 @@ class Mutator(str, Enum):
     owner_terminate = "owner_terminate"
     owner_delete = "owner_delete"
     owner_refresh = "owner_refresh"
+    related_unit_create = "related_unit_create"
+    related_unit_update = "related_unit_update"
+    related_unit_terminate = "related_unit_terminate"
     related_units_update = "related_units_update"
     related_unit_refresh = "related_unit_refresh"
     rolebinding_create = "rolebinding_create"
@@ -161,6 +160,7 @@ class Mutator(str, Enum):
     event_rerun = "event_rerun"
     policy_declare = "policy_declare"
     upload_file = "upload_file"
+    delete_file = "delete_file"
 
 
 class OwnerInferencePriority(str, Enum):

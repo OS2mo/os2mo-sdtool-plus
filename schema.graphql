@@ -36,7 +36,7 @@ input AccessLogFilter {
   "Filter access log events by their reading actor.\n\nCan be used to select all data read by a particular user or integration.\n\n| `actors`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   actors: [UUID!] = null
 
-  "Filter access log events by their model type.\n\nCan be used to select all reads for a data type.\n\nCan be one of:\n* `\"AccessLog\"`\n* `\"Actor\"`\n* `\"Bruger\"`\n* `\"Facet\"`\n* `\"ItSystem\"`\n* `\"Klasse\"`\n* `\"Organisation\"`\n* `\"OrganisationEnhed\"`\n* `\"OrganisationFunktion\"`\n\n| `models`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
+  "Filter access log events by their model type.\n\nCan be used to select all reads for a data type.\n\nCan be one of:\n* `ACCESS_LOG`\n* `ACTOR`\n* `PERSON`\n* `FACET`\n* `IT_SYSTEM`\n* `CLASS`\n* `ORGANISATION`\n* `ORGANISATION_UNIT`\n* `ORGANISATION_FUNCTION`\n\n| `models`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   models: [AccessLogModel!] = null
 
   """Limit the elements returned by their starting validity."""
@@ -50,12 +50,15 @@ enum AccessLogModel {
   ACCESS_LOG
   ACTOR
   PERSON
+  CPR_LOOKUP
   FACET
+  FILE
   IT_SYSTEM
   CLASS
   ORGANISATION @deprecated(reason: "The root organisation concept will be removed in a future version of OS2mo.")
   ORGANISATION_UNIT
   ORGANISATION_FUNCTION
+  REGISTRATION
 }
 
 """Result page in cursor-based pagination."""
@@ -67,8 +70,8 @@ type AccessLogPaged {
   page_info: PageInfo!
 }
 
-"Interface type for all actors, implementing all shared behavior.\n"
-interface Actor {
+"""A user or integration that reads and changes data in OS2mo."""
+type Actor {
   """UUID of the actor"""
   uuid: UUID!
 
@@ -94,7 +97,7 @@ interface Actor {
     cursor: Cursor = null
   ): [Listener!]!
 
-  """Appropriate display text for any actor (regardless of type)"""
+  """Appropriate display text for the actor"""
   display_name: String
 }
 
@@ -341,6 +344,9 @@ input AddressFilter {
 
   """Visibility filter limiting which entries are returned."""
   visibility: ClassFilter = null
+
+  """Addresses matching the nested filter are excluded from the result."""
+  not: AddressFilter = null
 }
 
 type AddressRegistration implements IRegistration & RegistrationBase {
@@ -722,6 +728,9 @@ input AssociationFilter {
 
   "Query for either IT-Associations or \"normal\" Associations. `None` returns all.\n\nThis field is needed to replicate the functionality in the service API:\n`?it=1`\n"
   it_association: Boolean = null
+
+  """Associations matching the nested filter are excluded from the result."""
+  not: AssociationFilter = null
 }
 
 type AssociationRegistration implements IRegistration & RegistrationBase {
@@ -1072,6 +1081,9 @@ input ClassFilter {
 
   "Scope filter limiting which entries are returned.\n\n| `scope`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   scope: [String!] = null
+
+  """Classes matching the nested filter are excluded from the result."""
+  not: ClassFilter = null
 }
 
 """Class owner filter"""
@@ -1127,6 +1139,11 @@ input ClassOwnerFilter {
 
   """Owner filter limiting which entries are returned."""
   owner: OwnerFilter = null
+
+  """
+  Organisation units matching the nested filter are excluded from the result.
+  """
+  not: OrganisationUnitFilter = null
 
   "Include classes with `owner=None`.\n"
   include_none: Boolean! = false
@@ -1262,12 +1279,15 @@ input ClassUpdateInput {
 
 """A collection a read rule may grant access to."""
 enum Collection {
+  AccessLog
   Address
   Association
   Class
   Employee
   Engagement
   Facet
+  File
+  FullEvent
   ITSystem
   ITUser
   KLE
@@ -1358,6 +1378,11 @@ input DescendantParentBoundOrganisationUnitFilter {
 
   """Owner filter limiting which entries are returned."""
   owner: OwnerFilter = null
+
+  """
+  Organisation units matching the nested filter are excluded from the result.
+  """
+  not: OrganisationUnitFilter = null
 }
 
 """Employee/identity specific information"""
@@ -1591,6 +1616,9 @@ input EmployeeBoundAddressFilter {
 
   """Visibility filter limiting which entries are returned."""
   visibility: ClassFilter = null
+
+  """Addresses matching the nested filter are excluded from the result."""
+  not: AddressFilter = null
 }
 
 input EmployeeBoundAssociationFilter {
@@ -1629,6 +1657,9 @@ input EmployeeBoundAssociationFilter {
 
   "Query for either IT-Associations or \"normal\" Associations. `None` returns all.\n\nThis field is needed to replicate the functionality in the service API:\n`?it=1`\n"
   it_association: Boolean = null
+
+  """Associations matching the nested filter are excluded from the result."""
+  not: AssociationFilter = null
 }
 
 input EmployeeBoundEngagementFilter {
@@ -1670,6 +1701,9 @@ input EmployeeBoundEngagementFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return engagements without a primary class.\n"
   primary: ClassFilter
+
+  """Engagements matching the nested filter are excluded from the result."""
+  not: EngagementFilter = null
 }
 
 input EmployeeBoundITUserFilter {
@@ -1717,6 +1751,9 @@ input EmployeeBoundITUserFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return IT users without a primary class.\n"
   primary: ClassFilter
+
+  """IT users matching the nested filter are excluded from the result."""
+  not: ITUserFilter = null
 }
 
 input EmployeeBoundLeaveFilter {
@@ -1743,6 +1780,9 @@ input EmployeeBoundLeaveFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: LeaveRegistrationFilter = null
+
+  """Leaves matching the nested filter are excluded from the result."""
+  not: LeaveFilter = null
 }
 
 input EmployeeBoundManagerFilter {
@@ -1784,6 +1824,9 @@ input EmployeeBoundManagerFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return managers without a primary class.\n"
   primary: ClassFilter
+
+  """Managers matching the nested filter are excluded from the result."""
+  not: ManagerFilter = null
 }
 
 input EmployeeCreateInput {
@@ -1845,6 +1888,15 @@ input EmployeeFilter {
 
   "IT-user filter limiting which entries are returned.\n\nSet to `null` to only return employees without any IT-users.\n"
   ituser: ITUserFilter
+
+  "Manager role filter limiting which entries are returned.\n\nReturns the employees holding the matching managerial roles, i.e.\nthe managers themselves, not the employees they manage.\n\nSet to `null` to only return employees without any managerial roles.\n"
+  manager_role: ManagerFilter
+
+  "Engagement filter limiting which entries are returned.\n\nSet to `null` to only return employees without any engagements.\n"
+  engagement: EngagementFilter
+
+  """Employees matching the nested filter are excluded from the result."""
+  not: EmployeeFilter = null
 }
 
 """Employee registration filter."""
@@ -1979,6 +2031,9 @@ type Engagement {
     "Cursor defining the next elements to fetch.\n\n| `cursor`       | Next element is    |\n|----------------|--------------------|\n| not provided   | First              |\n| `null`         | First              |\n| `\"MA==\"` (`*`) | First after Cursor |\n\n`*`: Placeholder for the cursor returned by the previous iteration.\n"
     cursor: Cursor = null
   ): Class! @deprecated(reason: "Use 'job_function_response' instead. Will be removed in a future version of OS2mo.")
+
+  "\nThe title of the engagement.\n\nThis field holds the informal title, while the `job_function` field holds the formal, employment-technical job position.\n\nThe class is expected to be from the `title` facet.\n\nExamples:\n* `\"Software developer\"`\n* `\"Employed as Software Developer\"`\n* `\"Software architect\"`\n"
+  title: ClassResponse
 
   "\nMarks which engagement is primary.\n\nWhen exporting data from OS2mo to external systems, that only support a single engagement or associations, this field can be used to export the primary one.\nWhat primarity means is vaguely defined, but usually derived from workload or time-allocation.\n\nExamples  of user-keys:\n* `\"primary\"`\n* `\"non-primary\"`\n* `\"explicitly-primary\"`\n\nIt is a convention that at most one engagement for each employee is set as either `primary` or `explicitly-primary`.\nThis convention is in place as if more engagements are primary, the entire purpose of the field breaks down.\nIn the future this convention may become an invariant.\n\nNote:\nThe calculate-primary integration can be used to automatically calculate and update primarity fields.\n"
   primary_response: ClassResponse
@@ -2199,6 +2254,9 @@ input EngagementBoundAddressFilter {
 
   """Visibility filter limiting which entries are returned."""
   visibility: ClassFilter = null
+
+  """Addresses matching the nested filter are excluded from the result."""
+  not: AddressFilter = null
 }
 
 input EngagementBoundITUserFilter {
@@ -2249,6 +2307,9 @@ input EngagementBoundITUserFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return IT users without a primary class.\n"
   primary: ClassFilter
+
+  """IT users matching the nested filter are excluded from the result."""
+  not: ITUserFilter = null
 }
 
 input EngagementCreateInput {
@@ -2299,6 +2360,9 @@ input EngagementCreateInput {
 
   """UUID of the explicit manager related to the engagement."""
   explicit_manager: UUID = null
+
+  """UUID of the title of the engagement."""
+  title: UUID = null
 
   """UUID of the related employee."""
   employee: UUID = null @deprecated(reason: "Use 'person' instead. Will be removed in a future version of OS2mo.")
@@ -2358,6 +2422,9 @@ input EngagementFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return engagements without a primary class.\n"
   primary: ClassFilter
+
+  """Engagements matching the nested filter are excluded from the result."""
+  not: EngagementFilter = null
 }
 
 type EngagementRegistration implements IRegistration & RegistrationBase {
@@ -2455,7 +2522,7 @@ input EngagementUpdateInput {
   validity: RAValidityInput!
   user_key: String = null
   primary: UUID = null
-  fraction: Int = null
+  fraction: Int
   extension_1: String = null
   extension_2: String = null
   extension_3: String = null
@@ -2472,6 +2539,7 @@ input EngagementUpdateInput {
   engagement_type: UUID = null
   job_function: UUID = null
   explicit_manager: UUID
+  title: UUID
 }
 
 "Event.\n\nYou need to use the `token` to acknowledge that the event has been handled properly by calling `event_acknowledge`.\n\nYour integration is supposed to handle *all* events that the listener subscribes to. If your integration does not need to do anything for a particular event, it still needs to be acknowledged.\n\nYou might see events in the `events` collection that you do not appear to receive when calling `event_fetch`. This is because OS2mo will not spam you with the same event over and over if it fails.\n"
@@ -2673,6 +2741,9 @@ input FacetBoundClassFilter {
 
   "Scope filter limiting which entries are returned.\n\n| `scope`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   scope: [String!] = null
+
+  """Classes matching the nested filter are excluded from the result."""
+  not: ClassFilter = null
 }
 
 input FacetCreateInput {
@@ -2717,6 +2788,9 @@ input FacetFilter {
 
   "Parent user-key filter limiting which entries are returned.\n\n| `parent_user_keys`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   parent_user_keys: [String!] = null @deprecated(reason: "Replaced by the 'parent' filter")
+
+  """Facets matching the nested filter are excluded from the result."""
+  not: FacetFilter = null
 }
 
 type FacetRegistration implements IRegistration & RegistrationBase {
@@ -2831,6 +2905,12 @@ type File {
   "\nName of the file.\n\nExamples:\n* `\"report.odt\"`\n* `\"result.csv\"`\n"
   file_name: String!
 
+  """When the file was first uploaded."""
+  created_at: DateTime!
+
+  "\nWhen the file was last written.\n\nThis is when the file was first uploaded, or last overwritten with `force`.\n"
+  updated_at: DateTime!
+
   "\nThe textual contents of the file.\n\nExamples:\n* A csv-file:\n```\nYear,Model,Make\n1997,Ford,E350\n2000,Mercury,Cougar\n...\n```\n* A textual report:\n```\nStatus of this Memo\n\nThis document specifies an Internet standards track\n...\n```\n\nNote:\nThis should only be used for text files formats such as `.txt` or `.csv`.\nFor binary formats please use `base64_contents` instead.\n"
   text_contents: String!
 
@@ -2928,29 +3008,6 @@ enum GraphQLVersion {
   VERSION_28
   VERSION_29
   VERSION_30
-}
-
-enum HardcodedActor {
-  """The change was made when auth was disabled"""
-  NO_AUTH
-
-  """The change was made through the legacy auth system"""
-  LEGACY_AUTH
-
-  """The change was made before actors were registered"""
-  BEFORE_ACTOR
-
-  "The change was made by an unknown actor.\n\nThis could either by due to:\n\n* an invalid or unparsable token\n* a token missing an UUID\n* by-passing the authentication middleware\n\nor similar.\n"
-  LORA_USER @deprecated(reason: "Deprecated as of version 43.4.0 in favor of:\n\n* UNABLE_TO_PARSE_TOKEN: for invalid or unparsable tokens\n* MISSING_UUID_ON_TOKEN: for tokens missing an UUID\n* NO_AUTH_MIDDLEWARE_UUID: for by-passing the authentication middleware\n")
-
-  """The change was made by an invalid or unparsable token"""
-  UNABLE_TO_PARSE_TOKEN
-
-  """The change was made by a token missing an UUID"""
-  MISSING_UUID_ON_TOKEN
-
-  """The change was made by-passing the authentication middleware"""
-  NO_AUTH_MIDDLEWARE
 }
 
 """Status on whether a specific subsystem is working"""
@@ -3136,6 +3193,9 @@ input ITSystemFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: ITSystemRegistrationFilter = null
+
+  """IT systems matching the nested filter are excluded from the result."""
+  not: ITSystemFilter = null
 }
 
 type ITSystemRegistration implements IRegistration & RegistrationBase {
@@ -3518,6 +3578,9 @@ input ITUserFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return IT users without a primary class.\n"
   primary: ClassFilter
+
+  """IT users matching the nested filter are excluded from the result."""
+  not: ITUserFilter = null
 }
 
 type ITUserRegistration implements IRegistration & RegistrationBase {
@@ -3695,6 +3758,9 @@ input ItSystemboundclassfilter {
 
   "Scope filter limiting which entries are returned.\n\n| `scope`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   scope: [String!] = null
+
+  """Classes matching the nested filter are excluded from the result."""
+  not: ClassFilter = null
 }
 
 input ItuserBoundAddressFilter {
@@ -3745,6 +3811,9 @@ input ItuserBoundAddressFilter {
 
   """Visibility filter limiting which entries are returned."""
   visibility: ClassFilter = null
+
+  """Addresses matching the nested filter are excluded from the result."""
+  not: AddressFilter = null
 }
 
 input ItuserBoundRoleBindingFilter {
@@ -3774,6 +3843,9 @@ input ItuserBoundRoleBindingFilter {
 
   "Role filter limiting which entries are returned.\n"
   role: ClassFilter = null
+
+  """Rolebindings matching the nested filter are excluded from the result."""
+  not: RoleBindingFilter = null
 }
 
 "\nKLE responsibility mapping.\n\nKLE stands for \"Kommunernes Landsforenings Emnesystematik\" which is a municipality taxonomy for mapping out municipality tasks.\n\nIn OS2mo KLE responsibilities can be mapped to organisation units to signify that a given organisational unit operates within certain municipality tasks.\nAdding KLE responsibilities to organisational units can help out with regards to GDPR by identifying which organisational units operate with sensitive tasks.\n\nThe KLE numbers themselves are dot seperated structured numbers alike this:\n* \"00.75.00\": General data exchanges\n* \"21.02.05\": Library study cafes\n* \"32.15.08\": Alimony\n\nThe first number specifies the main-group, such as:\n* \"00\": Municipality operations (Kommunens styrelse)\n* \"21\": Libraries\n* \"31\": Monetary benefits\n\nThe second number specifies the group, such as (for libraries):\n* \"02\": On-site usage\n* \"05\": AV Materials\n* \"20\": Online services\n\nThe third and final number specifies the topic, such as (for library on-site usage):\n* \"00\": General usage\n* \"05\": Study cafes\n* \"10\": Study centers\n\nSome KLE ranges are pre-reserved by The National Association of Municipalities (Kommunernes Landsforenings), however outside of these pre-reserved ranges municipalies are allowed to add their own local numbers.\nSpecifically no main-groups can be added, only groups and topics, both above 79.\n\nFor more details see: https://www.kle-online.dk\n"
@@ -3895,6 +3967,9 @@ input KLEFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: KLERegistrationFilter = null
+
+  """KLEs matching the nested filter are excluded from the result."""
+  not: KLEFilter = null
 }
 
 type KLERegistration implements IRegistration & RegistrationBase {
@@ -4135,6 +4210,9 @@ input LeaveFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: LeaveRegistrationFilter = null
+
+  """Leaves matching the nested filter are excluded from the result."""
+  not: LeaveFilter = null
 }
 
 type LeaveRegistration implements IRegistration & RegistrationBase {
@@ -4436,6 +4514,9 @@ type Manager {
   "\nMarks which managerial position is primary (if any).\n"
   primary_response: ClassResponse
 
+  "\nWhether this managerial position is the primary one.\n\nTrue if the `primary` class has a `scope` of 3000 or higher, as with the\n`primary` and `explicitly-primary` classes of the `primary_type` facet.\n"
+  is_primary: Boolean!
+
   "\nThe object type.\n\nAlways contains the string `manager`.\n"
   type: String! @deprecated(reason: "\nUnintentionally exposed implementation detail.\nProvides no value whatsoever.\n")
 
@@ -4542,6 +4623,9 @@ input ManagerFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return managers without a primary class.\n"
   primary: ClassFilter
+
+  """Managers matching the nested filter are excluded from the result."""
+  not: ManagerFilter = null
 }
 
 type ManagerRegistration implements IRegistration & RegistrationBase {
@@ -5083,8 +5167,17 @@ type Mutation {
     priority: Int! = 10000
   ): UUIDPaged!
 
+  """Creates a related unit relation."""
+  related_unit_create(input: RelatedUnitCreateInput!): RelatedUnitResponse!
+
+  """Updates a related unit relation."""
+  related_unit_update(input: RelatedUnitUpdateInput!): RelatedUnitResponse!
+
+  """Terminates a related unit relation."""
+  related_unit_terminate(input: RelatedUnitTerminateInput!): RelatedUnitResponse!
+
   """Updates relations for an org_unit."""
-  related_units_update(input: RelatedUnitsUpdateInput!): RelatedUnitResponse!
+  related_units_update(input: RelatedUnitsUpdateInput!): RelatedUnitResponse! @deprecated(reason: "Use `related_unit_create`, `related_unit_update` and `related_unit_terminate` instead.")
 
   """Refresh a related unit."""
   related_unit_refresh(
@@ -5192,6 +5285,15 @@ type Mutation {
     """Whether to override pre-existing files."""
     force: Boolean! = false
   ): String!
+
+  "Delete a file.\n\nFiles are not bitemporal, so the file and its contents are gone for good.\n"
+  delete_file(
+    """The filestore to delete the file from."""
+    file_store: FileStore!
+
+    """Name of the file to delete."""
+    file_name: String!
+  ): String!
 }
 
 """A mutator a write rule may grant."""
@@ -5270,6 +5372,9 @@ enum Mutator {
   owner_terminate
   owner_delete
   owner_refresh
+  related_unit_create
+  related_unit_update
+  related_unit_terminate
   related_units_update
   related_unit_refresh
   rolebinding_create
@@ -5292,6 +5397,7 @@ enum Mutator {
   event_rerun
   policy_declare
   upload_file
+  delete_file
 }
 
 """Information about the API client itself"""
@@ -5436,6 +5542,9 @@ input OrgUnitboundaddressfilter {
 
   """Visibility filter limiting which entries are returned."""
   visibility: ClassFilter = null
+
+  """Addresses matching the nested filter are excluded from the result."""
+  not: AddressFilter = null
 }
 
 input OrgUnitboundassociationfilter {
@@ -5474,6 +5583,9 @@ input OrgUnitboundassociationfilter {
 
   "Query for either IT-Associations or \"normal\" Associations. `None` returns all.\n\nThis field is needed to replicate the functionality in the service API:\n`?it=1`\n"
   it_association: Boolean = null
+
+  """Associations matching the nested filter are excluded from the result."""
+  not: AssociationFilter = null
 }
 
 input OrgUnitboundengagementfilter {
@@ -5515,6 +5627,9 @@ input OrgUnitboundengagementfilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return engagements without a primary class.\n"
   primary: ClassFilter
+
+  """Engagements matching the nested filter are excluded from the result."""
+  not: EngagementFilter = null
 }
 
 input OrgUnitboundituserfilter {
@@ -5562,6 +5677,9 @@ input OrgUnitboundituserfilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return IT users without a primary class.\n"
   primary: ClassFilter
+
+  """IT users matching the nested filter are excluded from the result."""
+  not: ITUserFilter = null
 }
 
 input OrgUnitboundklefilter {
@@ -5582,6 +5700,9 @@ input OrgUnitboundklefilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: KLERegistrationFilter = null
+
+  """KLEs matching the nested filter are excluded from the result."""
+  not: KLEFilter = null
 }
 
 input OrgUnitboundleavefilter {
@@ -5608,6 +5729,9 @@ input OrgUnitboundleavefilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: LeaveRegistrationFilter = null
+
+  """Leaves matching the nested filter are excluded from the result."""
+  not: LeaveFilter = null
 }
 
 input OrgUnitboundmanagerfilter {
@@ -5649,6 +5773,9 @@ input OrgUnitboundmanagerfilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return managers without a primary class.\n"
   primary: ClassFilter
+
+  """Managers matching the nested filter are excluded from the result."""
+  not: ManagerFilter = null
 }
 
 input OrgUnitboundownerfilter {
@@ -5675,6 +5802,9 @@ input OrgUnitboundownerfilter {
 
   "Owner filter limiting which entries are returned.\n"
   owner: EmployeeFilter = null
+
+  """Owners matching the nested filter are excluded from the result."""
+  not: OwnerFilter = null
 }
 
 input OrgUnitboundrelatedunitfilter {
@@ -5692,6 +5822,9 @@ input OrgUnitboundrelatedunitfilter {
 
   """Show elements as they were at the provided registration time"""
   registration_time: DateTime = null
+
+  """Related units matching the nested filter are excluded from the result."""
+  not: RelatedUnitFilter = null
 }
 
 """Root organisation - one and only one of these can exist"""
@@ -6122,6 +6255,11 @@ input OrganisationUnitFilter {
 
   """Owner filter limiting which entries are returned."""
   owner: OwnerFilter = null
+
+  """
+  Organisation units matching the nested filter are excluded from the result.
+  """
+  not: OrganisationUnitFilter = null
 }
 
 type OrganisationUnitRegistration implements IRegistration & RegistrationBase {
@@ -6353,6 +6491,9 @@ input OwnerFilter {
 
   "Owner filter limiting which entries are returned.\n"
   owner: EmployeeFilter = null
+
+  """Owners matching the nested filter are excluded from the result."""
+  not: OwnerFilter = null
 }
 
 "Enum for the supported inference priorities.\n"
@@ -6532,6 +6673,9 @@ input ParentBoundClassFilter {
 
   "Scope filter limiting which entries are returned.\n\n| `scope`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   scope: [String!] = null
+
+  """Classes matching the nested filter are excluded from the result."""
+  not: ClassFilter = null
 }
 
 input ParentBoundFacetFilter {
@@ -6552,6 +6696,9 @@ input ParentBoundFacetFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: FacetRegistrationFilter = null
+
+  """Facets matching the nested filter are excluded from the result."""
+  not: FacetFilter = null
 }
 
 input ParentBoundOrganisationUnitFilter {
@@ -6600,6 +6747,11 @@ input ParentBoundOrganisationUnitFilter {
 
   """Owner filter limiting which entries are returned."""
   owner: OwnerFilter = null
+
+  """
+  Organisation units matching the nested filter are excluded from the result.
+  """
+  not: OrganisationUnitFilter = null
 }
 
 type PersonRegistration implements IRegistration & RegistrationBase {
@@ -7231,6 +7383,27 @@ type RelatedUnit {
   validity: Validity!
 }
 
+input RelatedUnitCreateInput {
+  """UUID to be created. Will be autogenerated if not specified."""
+  uuid: UUID = null
+
+  """UUID of one of the two organisation units to relate."""
+  org_unit_a: UUID!
+
+  """
+  UUID of the other organisation unit to relate. Neither unit comes before the other, so it makes no difference which is which.
+  """
+  org_unit_b: UUID!
+
+  """
+  User key for the relation. Defaults to the user keys of the units, as '{org_unit_a} <-> {org_unit_b}'. As units may be related more than once, set it to tell the relations apart, e.g. by the integration creating it.
+  """
+  user_key: String = null
+
+  """Validity range for the related unit."""
+  validity: RAValidityInput!
+}
+
 """Related unit filter."""
 input RelatedUnitFilter {
   "UUID filter limiting which entries are returned.\n\n| `uuids`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
@@ -7253,6 +7426,9 @@ input RelatedUnitFilter {
 
   "Organisational Unit UUID filter limiting which entries are returned.\n\n| `org_units`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   org_units: [UUID!] = null @deprecated(reason: "Replaced by the 'org_unit' filter")
+
+  """Related units matching the nested filter are excluded from the result."""
+  not: RelatedUnitFilter = null
 }
 
 type RelatedUnitRegistration implements IRegistration & RegistrationBase {
@@ -7320,6 +7496,28 @@ type RelatedUnitResponsePaged {
 
   "Container for page information.\n\nContains the cursors necessary to fetch other pages.\nContains information on when to stop iteration.\n"
   page_info: PageInfo!
+}
+
+input RelatedUnitTerminateInput {
+  """Start date of the validity."""
+  from: DateTime = null
+
+  """When the validity should end - required when terminating"""
+  to: DateTime!
+
+  """UUID for the related unit we want to terminate."""
+  uuid: UUID!
+}
+
+input RelatedUnitUpdateInput {
+  """UUID of the related unit to update."""
+  uuid: UUID!
+
+  """User key for the relation."""
+  user_key: String = null
+
+  """Validity range for the related unit."""
+  validity: RAValidityInput!
 }
 
 input RelatedUnitsUpdateInput {
@@ -7445,6 +7643,9 @@ input RoleBindingFilter {
 
   "Role filter limiting which entries are returned.\n"
   role: ClassFilter = null
+
+  """Rolebindings matching the nested filter are excluded from the result."""
+  not: RoleBindingFilter = null
 }
 
 type RoleBindingRegistration implements IRegistration & RegistrationBase {
@@ -7656,40 +7857,6 @@ input RolebindingRuleUpdateInput {
   active: Boolean
 }
 
-"The SpecialActor type is used for special magic-number UUIDs.\n\nIt is returned, if a change was made;\n* While auth was disabled.\n* Using the legacy auth system.\n* Before registrations got actors registered.\nor similar\n"
-type SpecialActor implements Actor {
-  """UUID of the actor"""
-  uuid: UUID!
-
-  """Get event namespaces owned by this actor."""
-  event_namespaces(
-    filter: OwnersBoundNamespaceFilter
-
-    "\nLimit the maximum number of elements to fetch.\n\n| `limit`      | \\# elements fetched |\n|--------------|---------------------|\n| not provided | All                 |\n| `null`       | All                 |\n| `0`          | `0` (`*`)           |\n| `x`          | Between `0` and `x` |\n\n`*`: This behavior is equivalent to SQL's `LIMIT 0` behavior.\n\nNote:\n\nSometimes the caller may receieve a shorter list (or even an empty list) of results compared to the expected per the limit argument.\n\nThis may seem confusing, but it is the expected behavior given the way that limiting is implemented in the bitemporal database layer, combined with how filtering and object change consolidation is handled.\n\nNot to worry; all the expected elements will eventually be returned, as long as the iteration is continued until the `next_cursor` is `null`.\n"
-    limit: int = null
-
-    "Cursor defining the next elements to fetch.\n\n| `cursor`       | Next element is    |\n|----------------|--------------------|\n| not provided   | First              |\n| `null`         | First              |\n| `\"MA==\"` (`*`) | First after Cursor |\n\n`*`: Placeholder for the cursor returned by the previous iteration.\n"
-    cursor: Cursor = null
-  ): [Namespace!]!
-
-  """Get event listeners owned by this actor."""
-  event_listeners(
-    filter: OwnersBoundListenerFilter
-
-    "\nLimit the maximum number of elements to fetch.\n\n| `limit`      | \\# elements fetched |\n|--------------|---------------------|\n| not provided | All                 |\n| `null`       | All                 |\n| `0`          | `0` (`*`)           |\n| `x`          | Between `0` and `x` |\n\n`*`: This behavior is equivalent to SQL's `LIMIT 0` behavior.\n\nNote:\n\nSometimes the caller may receieve a shorter list (or even an empty list) of results compared to the expected per the limit argument.\n\nThis may seem confusing, but it is the expected behavior given the way that limiting is implemented in the bitemporal database layer, combined with how filtering and object change consolidation is handled.\n\nNot to worry; all the expected elements will eventually be returned, as long as the iteration is continued until the `next_cursor` is `null`.\n"
-    limit: int = null
-
-    "Cursor defining the next elements to fetch.\n\n| `cursor`       | Next element is    |\n|----------------|--------------------|\n| not provided   | First              |\n| `null`         | First              |\n| `\"MA==\"` (`*`) | First after Cursor |\n\n`*`: Placeholder for the cursor returned by the previous iteration.\n"
-    cursor: Cursor = null
-  ): [Listener!]!
-
-  """Appropriate display text for any actor (regardless of type)"""
-  display_name: String
-
-  """Enum key for the specific case of the special actor"""
-  key: HardcodedActor!
-}
-
 scalar UUID
 
 """Result page in cursor-based pagination."""
@@ -7699,40 +7866,6 @@ type UUIDPaged {
 
   "Container for page information.\n\nContains the cursors necessary to fetch other pages.\nContains information on when to stop iteration.\n"
   page_info: PageInfo!
-}
-
-"The UnknownActor type is a fallback actor type for when lookup fails.\n\nIt is returned when all attempts at actor translations have failed.\n"
-type UnknownActor implements Actor {
-  """UUID of the actor"""
-  uuid: UUID!
-
-  """Get event namespaces owned by this actor."""
-  event_namespaces(
-    filter: OwnersBoundNamespaceFilter
-
-    "\nLimit the maximum number of elements to fetch.\n\n| `limit`      | \\# elements fetched |\n|--------------|---------------------|\n| not provided | All                 |\n| `null`       | All                 |\n| `0`          | `0` (`*`)           |\n| `x`          | Between `0` and `x` |\n\n`*`: This behavior is equivalent to SQL's `LIMIT 0` behavior.\n\nNote:\n\nSometimes the caller may receieve a shorter list (or even an empty list) of results compared to the expected per the limit argument.\n\nThis may seem confusing, but it is the expected behavior given the way that limiting is implemented in the bitemporal database layer, combined with how filtering and object change consolidation is handled.\n\nNot to worry; all the expected elements will eventually be returned, as long as the iteration is continued until the `next_cursor` is `null`.\n"
-    limit: int = null
-
-    "Cursor defining the next elements to fetch.\n\n| `cursor`       | Next element is    |\n|----------------|--------------------|\n| not provided   | First              |\n| `null`         | First              |\n| `\"MA==\"` (`*`) | First after Cursor |\n\n`*`: Placeholder for the cursor returned by the previous iteration.\n"
-    cursor: Cursor = null
-  ): [Namespace!]!
-
-  """Get event listeners owned by this actor."""
-  event_listeners(
-    filter: OwnersBoundListenerFilter
-
-    "\nLimit the maximum number of elements to fetch.\n\n| `limit`      | \\# elements fetched |\n|--------------|---------------------|\n| not provided | All                 |\n| `null`       | All                 |\n| `0`          | `0` (`*`)           |\n| `x`          | Between `0` and `x` |\n\n`*`: This behavior is equivalent to SQL's `LIMIT 0` behavior.\n\nNote:\n\nSometimes the caller may receieve a shorter list (or even an empty list) of results compared to the expected per the limit argument.\n\nThis may seem confusing, but it is the expected behavior given the way that limiting is implemented in the bitemporal database layer, combined with how filtering and object change consolidation is handled.\n\nNot to worry; all the expected elements will eventually be returned, as long as the iteration is continued until the `next_cursor` is `null`.\n"
-    limit: int = null
-
-    "Cursor defining the next elements to fetch.\n\n| `cursor`       | Next element is    |\n|----------------|--------------------|\n| not provided   | First              |\n| `null`         | First              |\n| `\"MA==\"` (`*`) | First after Cursor |\n\n`*`: Placeholder for the cursor returned by the previous iteration.\n"
-    cursor: Cursor = null
-  ): [Listener!]!
-
-  """Appropriate display text for any actor (regardless of type)"""
-  display_name: String
-
-  """Descriptive error message"""
-  error: String!
 }
 
 """Represents a file upload."""
@@ -7783,6 +7916,9 @@ input UuidsBoundClassFilter {
 
   "Scope filter limiting which entries are returned.\n\n| `scope`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   scope: [String!] = null
+
+  """Classes matching the nested filter are excluded from the result."""
+  not: ClassFilter = null
 }
 
 input UuidsBoundEmployeeFilter {
@@ -7812,6 +7948,15 @@ input UuidsBoundEmployeeFilter {
 
   "IT-user filter limiting which entries are returned.\n\nSet to `null` to only return employees without any IT-users.\n"
   ituser: ITUserFilter
+
+  "Manager role filter limiting which entries are returned.\n\nReturns the employees holding the matching managerial roles, i.e.\nthe managers themselves, not the employees they manage.\n\nSet to `null` to only return employees without any managerial roles.\n"
+  manager_role: ManagerFilter
+
+  "Engagement filter limiting which entries are returned.\n\nSet to `null` to only return employees without any engagements.\n"
+  engagement: EngagementFilter
+
+  """Employees matching the nested filter are excluded from the result."""
+  not: EmployeeFilter = null
 }
 
 input UuidsBoundEngagementFilter {
@@ -7856,6 +8001,9 @@ input UuidsBoundEngagementFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return engagements without a primary class.\n"
   primary: ClassFilter
+
+  """Engagements matching the nested filter are excluded from the result."""
+  not: EngagementFilter = null
 }
 
 input UuidsBoundFacetFilter {
@@ -7882,6 +8030,9 @@ input UuidsBoundFacetFilter {
 
   "Parent user-key filter limiting which entries are returned.\n\n| `parent_user_keys`      | Elements returned                            |\n|--------------|----------------------------------------------|\n| not provided | All                                          |\n| `null`       | All                                          |\n| `[]`         | None                                         |\n| `\"x\"`        | `[\"x\"]` or `[]` (`*`)                        |\n| `[\"x\", \"y\"]` | `[\"x\", \"y\"]`, `[\"x\"]`, `[\"y\"]` or `[]` (`*`) |\n\n`*`: Elements returned depends on which elements were found.\n"
   parent_user_keys: [String!] = null @deprecated(reason: "Replaced by the 'parent' filter")
+
+  """Facets matching the nested filter are excluded from the result."""
+  not: FacetFilter = null
 }
 
 input UuidsBoundITSystemFilter {
@@ -7899,6 +8050,9 @@ input UuidsBoundITSystemFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: ITSystemRegistrationFilter = null
+
+  """IT systems matching the nested filter are excluded from the result."""
+  not: ITSystemFilter = null
 }
 
 input UuidsBoundITUserFilter {
@@ -7949,6 +8103,9 @@ input UuidsBoundITUserFilter {
 
   "Primary class filter limiting which entries are returned.\n\nSet to `null` to only return IT users without a primary class.\n"
   primary: ClassFilter
+
+  """IT users matching the nested filter are excluded from the result."""
+  not: ITUserFilter = null
 }
 
 input UuidsBoundLeaveFilter {
@@ -7978,6 +8135,9 @@ input UuidsBoundLeaveFilter {
 
   "Registration filter limiting which entries are returned.\n"
   registration: LeaveRegistrationFilter = null
+
+  """Leaves matching the nested filter are excluded from the result."""
+  not: LeaveFilter = null
 }
 
 input UuidsBoundOrganisationUnitFilter {
@@ -8029,6 +8189,11 @@ input UuidsBoundOrganisationUnitFilter {
 
   """Owner filter limiting which entries are returned."""
   owner: OwnerFilter = null
+
+  """
+  Organisation units matching the nested filter are excluded from the result.
+  """
+  not: OrganisationUnitFilter = null
 }
 
 """Validity of objects with required from date"""

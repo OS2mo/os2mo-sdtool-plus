@@ -803,6 +803,9 @@ class GraphQLClient(AsyncBaseClient):
                     explicit_manager {
                       uuid
                     }
+                    title {
+                      uuid
+                    }
                   }
                 }
               }
