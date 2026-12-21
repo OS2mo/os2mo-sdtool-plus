@@ -382,6 +382,9 @@ query GetEngagementTimeline($filter: EngagementFilter!) {
         explicit_manager {
           uuid
         }
+        title {
+          uuid
+        }
       }
     }
   }
