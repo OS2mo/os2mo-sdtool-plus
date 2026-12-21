@@ -52,6 +52,7 @@ def test__is_active_in_entire_interval_returns_false_when_intervals_too_long(
             job_function_uuid=JOB_FUNCTION_UUID,
             primary_uuid=None,
             explicit_manager=None,
+            title=None,
         )
     ]
 
@@ -73,6 +74,7 @@ def test__is_active_in_entire_interval_returns_false_for_multiple_active_interva
             job_function_uuid=JOB_FUNCTION_UUID,
             primary_uuid=None,
             explicit_manager=None,
+            title=None,
         ),
         GetEngagementTimelineEngagementsObjectsValidities(
             user_key="II-12345",
@@ -85,6 +87,7 @@ def test__is_active_in_entire_interval_returns_false_for_multiple_active_interva
             job_function_uuid=JOB_FUNCTION_UUID,
             primary_uuid=None,
             explicit_manager=None,
+            title=None,
         ),
     ]
 
