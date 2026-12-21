@@ -65,6 +65,7 @@ class AddressFilter(BaseModel):
     engagements: Optional[List[UUID]] = None
     ituser: Optional["ITUserFilter"] = None
     visibility: Optional["ClassFilter"] = None
+    not_: Optional["AddressFilter"] = Field(alias="not", default=None)
 
 
 class AddressRegistrationFilter(BaseModel):
@@ -121,6 +122,7 @@ class AssociationFilter(BaseModel):
     association_types: Optional[List[UUID]] = None
     association_type_user_keys: Optional[List[str]] = None
     it_association: Optional[bool] = None
+    not_: Optional["AssociationFilter"] = Field(alias="not", default=None)
 
 
 class AssociationRegistrationFilter(BaseModel):
@@ -184,6 +186,7 @@ class ClassFilter(BaseModel):
     it_system: Optional["ITSystemFilter"] = None
     owner: Optional["ClassOwnerFilter"] = None
     scope: Optional[List[str]] = None
+    not_: Optional["ClassFilter"] = Field(alias="not", default=None)
 
 
 class ClassOwnerFilter(BaseModel):
@@ -205,6 +208,7 @@ class ClassOwnerFilter(BaseModel):
     ancestor: Optional["OrganisationUnitFilter"] | UnsetType = UNSET
     engagement: Optional["EngagementFilter"] = None
     owner: Optional["OwnerFilter"] = None
+    not_: Optional["OrganisationUnitFilter"] = Field(alias="not", default=None)
     include_none: bool = False
 
 
@@ -250,6 +254,7 @@ class DescendantParentBoundOrganisationUnitFilter(BaseModel):
     ancestor: Optional["OrganisationUnitFilter"] | UnsetType = UNSET
     engagement: Optional["EngagementFilter"] = None
     owner: Optional["OwnerFilter"] = None
+    not_: Optional["OrganisationUnitFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundAddressFilter(BaseModel):
@@ -268,6 +273,7 @@ class EmployeeBoundAddressFilter(BaseModel):
     engagements: Optional[List[UUID]] = None
     ituser: Optional["ITUserFilter"] = None
     visibility: Optional["ClassFilter"] = None
+    not_: Optional["AddressFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundAssociationFilter(BaseModel):
@@ -283,6 +289,7 @@ class EmployeeBoundAssociationFilter(BaseModel):
     association_types: Optional[List[UUID]] = None
     association_type_user_keys: Optional[List[str]] = None
     it_association: Optional[bool] = None
+    not_: Optional["AssociationFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundEngagementFilter(BaseModel):
@@ -299,6 +306,7 @@ class EmployeeBoundEngagementFilter(BaseModel):
     explicit_manager: Optional["ManagerFilter"] | UnsetType = UNSET
     ituser: Optional["ITUserFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["EngagementFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundITUserFilter(BaseModel):
@@ -317,6 +325,7 @@ class EmployeeBoundITUserFilter(BaseModel):
     external_ids: Optional[List[str]] | UnsetType = UNSET
     binding_types: Optional[List[str]] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ITUserFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundLeaveFilter(BaseModel):
@@ -328,6 +337,7 @@ class EmployeeBoundLeaveFilter(BaseModel):
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
     registration: Optional["LeaveRegistrationFilter"] = None
+    not_: Optional["LeaveFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeBoundManagerFilter(BaseModel):
@@ -344,6 +354,7 @@ class EmployeeBoundManagerFilter(BaseModel):
     manager_type: Optional["ClassFilter"] = None
     exclude: Optional["EmployeeFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ManagerFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeCreateInput(BaseModel):
@@ -368,6 +379,9 @@ class EmployeeFilter(BaseModel):
     cpr_numbers: Optional[List[CPRNumber]] = None
     owner: Optional["OwnerFilter"] = None
     ituser: Optional["ITUserFilter"] | UnsetType = UNSET
+    manager_role: Optional["ManagerFilter"] | UnsetType = UNSET
+    engagement: Optional["EngagementFilter"] | UnsetType = UNSET
+    not_: Optional["EmployeeFilter"] = Field(alias="not", default=None)
 
 
 class EmployeeRegistrationFilter(BaseModel):
@@ -411,6 +425,7 @@ class EngagementBoundAddressFilter(BaseModel):
     address_type_user_keys: Optional[List[str]] = None
     ituser: Optional["ITUserFilter"] = None
     visibility: Optional["ClassFilter"] = None
+    not_: Optional["AddressFilter"] = Field(alias="not", default=None)
 
 
 class EngagementBoundITUserFilter(BaseModel):
@@ -430,6 +445,7 @@ class EngagementBoundITUserFilter(BaseModel):
     external_ids: Optional[List[str]] | UnsetType = UNSET
     binding_types: Optional[List[str]] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ITUserFilter"] = Field(alias="not", default=None)
 
 
 class EngagementCreateInput(BaseModel):
@@ -449,6 +465,7 @@ class EngagementCreateInput(BaseModel):
     extension_9: Optional[str] = None
     extension_10: Optional[str] = None
     explicit_manager: Optional[UUID] = None
+    title: Optional[UUID] = None
     employee: Optional[UUID] = None
     person: Optional[UUID] = None
     org_unit: UUID
@@ -472,6 +489,7 @@ class EngagementFilter(BaseModel):
     explicit_manager: Optional["ManagerFilter"] | UnsetType = UNSET
     ituser: Optional["ITUserFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["EngagementFilter"] = Field(alias="not", default=None)
 
 
 class EngagementRegistrationFilter(BaseModel):
@@ -491,7 +509,7 @@ class EngagementUpdateInput(BaseModel):
     validity: "RAValidityInput"
     user_key: Optional[str] = None
     primary: Optional[UUID] = None
-    fraction: Optional[int] = None
+    fraction: Optional[int] | UnsetType = UNSET
     extension_1: Optional[str] = None
     extension_2: Optional[str] = None
     extension_3: Optional[str] = None
@@ -508,6 +526,7 @@ class EngagementUpdateInput(BaseModel):
     engagement_type: Optional[UUID] = None
     job_function: Optional[UUID] = None
     explicit_manager: Optional[UUID] | UnsetType = UNSET
+    title: Optional[UUID] | UnsetType = UNSET
 
 
 class EventAcknowledgeInput(BaseModel):
@@ -562,6 +581,7 @@ class FacetBoundClassFilter(BaseModel):
     it_system: Optional["ITSystemFilter"] = None
     owner: Optional["ClassOwnerFilter"] = None
     scope: Optional[List[str]] = None
+    not_: Optional["ClassFilter"] = Field(alias="not", default=None)
 
 
 class FacetCreateInput(BaseModel):
@@ -581,6 +601,7 @@ class FacetFilter(BaseModel):
     parent: Optional["FacetFilter"] = None
     parents: Optional[List[UUID]] = None
     parent_user_keys: Optional[List[str]] = None
+    not_: Optional["FacetFilter"] = Field(alias="not", default=None)
 
 
 class FacetRegistrationFilter(BaseModel):
@@ -661,6 +682,7 @@ class ITSystemFilter(BaseModel):
     to_date: Optional[datetime] | UnsetType = UNSET
     registration_time: Optional[datetime] = None
     registration: Optional["ITSystemRegistrationFilter"] = None
+    not_: Optional["ITSystemFilter"] = Field(alias="not", default=None)
 
 
 class ITSystemRegistrationFilter(BaseModel):
@@ -715,6 +737,7 @@ class ITUserFilter(BaseModel):
     external_ids: Optional[List[str]] | UnsetType = UNSET
     binding_types: Optional[List[str]] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ITUserFilter"] = Field(alias="not", default=None)
 
 
 class ITUserRegistrationFilter(BaseModel):
@@ -760,6 +783,7 @@ class ItSystemboundclassfilter(BaseModel):
     parent_user_keys: Optional[List[str]] = None
     owner: Optional["ClassOwnerFilter"] = None
     scope: Optional[List[str]] = None
+    not_: Optional["ClassFilter"] = Field(alias="not", default=None)
 
 
 class ItuserBoundAddressFilter(BaseModel):
@@ -779,6 +803,7 @@ class ItuserBoundAddressFilter(BaseModel):
     engagement: Optional["EngagementFilter"] = None
     engagements: Optional[List[UUID]] = None
     visibility: Optional["ClassFilter"] = None
+    not_: Optional["AddressFilter"] = Field(alias="not", default=None)
 
 
 class ItuserBoundRoleBindingFilter(BaseModel):
@@ -791,6 +816,7 @@ class ItuserBoundRoleBindingFilter(BaseModel):
     org_units: Optional[List[UUID]] = None
     registration: Optional["RoleRegistrationFilter"] = None
     role: Optional["ClassFilter"] = None
+    not_: Optional["RoleBindingFilter"] = Field(alias="not", default=None)
 
 
 class KLECreateInput(BaseModel):
@@ -811,6 +837,7 @@ class KLEFilter(BaseModel):
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
     registration: Optional["KLERegistrationFilter"] = None
+    not_: Optional["KLEFilter"] = Field(alias="not", default=None)
 
 
 class KLERegistrationFilter(BaseModel):
@@ -854,6 +881,7 @@ class LeaveFilter(BaseModel):
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
     registration: Optional["LeaveRegistrationFilter"] = None
+    not_: Optional["LeaveFilter"] = Field(alias="not", default=None)
 
 
 class LeaveRegistrationFilter(BaseModel):
@@ -932,6 +960,7 @@ class ManagerFilter(BaseModel):
     manager_type: Optional["ClassFilter"] = None
     exclude: Optional["EmployeeFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ManagerFilter"] = Field(alias="not", default=None)
 
 
 class ManagerRegistrationFilter(BaseModel):
@@ -1003,6 +1032,7 @@ class OrgUnitboundaddressfilter(BaseModel):
     engagements: Optional[List[UUID]] = None
     ituser: Optional["ITUserFilter"] = None
     visibility: Optional["ClassFilter"] = None
+    not_: Optional["AddressFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundassociationfilter(BaseModel):
@@ -1018,6 +1048,7 @@ class OrgUnitboundassociationfilter(BaseModel):
     association_types: Optional[List[UUID]] = None
     association_type_user_keys: Optional[List[str]] = None
     it_association: Optional[bool] = None
+    not_: Optional["AssociationFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundengagementfilter(BaseModel):
@@ -1034,6 +1065,7 @@ class OrgUnitboundengagementfilter(BaseModel):
     explicit_manager: Optional["ManagerFilter"] | UnsetType = UNSET
     ituser: Optional["ITUserFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["EngagementFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundituserfilter(BaseModel):
@@ -1052,6 +1084,7 @@ class OrgUnitboundituserfilter(BaseModel):
     external_ids: Optional[List[str]] | UnsetType = UNSET
     binding_types: Optional[List[str]] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ITUserFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundklefilter(BaseModel):
@@ -1061,6 +1094,7 @@ class OrgUnitboundklefilter(BaseModel):
     to_date: Optional[datetime] | UnsetType = UNSET
     registration_time: Optional[datetime] = None
     registration: Optional["KLERegistrationFilter"] = None
+    not_: Optional["KLEFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundleavefilter(BaseModel):
@@ -1072,6 +1106,7 @@ class OrgUnitboundleavefilter(BaseModel):
     employee: Optional["EmployeeFilter"] | UnsetType = UNSET
     employees: Optional[List[UUID]] = None
     registration: Optional["LeaveRegistrationFilter"] = None
+    not_: Optional["LeaveFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundmanagerfilter(BaseModel):
@@ -1088,6 +1123,7 @@ class OrgUnitboundmanagerfilter(BaseModel):
     manager_type: Optional["ClassFilter"] = None
     exclude: Optional["EmployeeFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ManagerFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundownerfilter(BaseModel):
@@ -1099,6 +1135,7 @@ class OrgUnitboundownerfilter(BaseModel):
     employee: Optional["EmployeeFilter"] | UnsetType = UNSET
     employees: Optional[List[UUID]] = None
     owner: Optional["EmployeeFilter"] = None
+    not_: Optional["OwnerFilter"] = Field(alias="not", default=None)
 
 
 class OrgUnitboundrelatedunitfilter(BaseModel):
@@ -1107,6 +1144,7 @@ class OrgUnitboundrelatedunitfilter(BaseModel):
     from_date: Optional[datetime] | UnsetType = UNSET
     to_date: Optional[datetime] | UnsetType = UNSET
     registration_time: Optional[datetime] = None
+    not_: Optional["RelatedUnitFilter"] = Field(alias="not", default=None)
 
 
 class OrganisationCreate(BaseModel):
@@ -1144,6 +1182,7 @@ class OrganisationUnitFilter(BaseModel):
     ancestor: Optional["OrganisationUnitFilter"] | UnsetType = UNSET
     engagement: Optional["EngagementFilter"] = None
     owner: Optional["OwnerFilter"] = None
+    not_: Optional["OrganisationUnitFilter"] = Field(alias="not", default=None)
 
 
 class OrganisationUnitRegistrationFilter(BaseModel):
@@ -1191,6 +1230,7 @@ class OwnerFilter(BaseModel):
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
     owner: Optional["EmployeeFilter"] = None
+    not_: Optional["OwnerFilter"] = Field(alias="not", default=None)
 
 
 class OwnerTerminateInput(BaseModel):
@@ -1235,6 +1275,7 @@ class ParentBoundClassFilter(BaseModel):
     it_system: Optional["ITSystemFilter"] = None
     owner: Optional["ClassOwnerFilter"] = None
     scope: Optional[List[str]] = None
+    not_: Optional["ClassFilter"] = Field(alias="not", default=None)
 
 
 class ParentBoundFacetFilter(BaseModel):
@@ -1244,6 +1285,7 @@ class ParentBoundFacetFilter(BaseModel):
     to_date: Optional[datetime] | UnsetType = UNSET
     registration_time: Optional[datetime] = None
     registration: Optional["FacetRegistrationFilter"] = None
+    not_: Optional["FacetFilter"] = Field(alias="not", default=None)
 
 
 class ParentBoundOrganisationUnitFilter(BaseModel):
@@ -1263,6 +1305,7 @@ class ParentBoundOrganisationUnitFilter(BaseModel):
     ancestor: Optional["OrganisationUnitFilter"] | UnsetType = UNSET
     engagement: Optional["EngagementFilter"] = None
     owner: Optional["OwnerFilter"] = None
+    not_: Optional["OrganisationUnitFilter"] = Field(alias="not", default=None)
 
 
 class PolicyFilter(BaseModel):
@@ -1317,6 +1360,14 @@ class RegistrationFilter(BaseModel):
     end: Optional[datetime] = None
 
 
+class RelatedUnitCreateInput(BaseModel):
+    uuid: Optional[UUID] = None
+    org_unit_a: UUID
+    org_unit_b: UUID
+    user_key: Optional[str] = None
+    validity: "RAValidityInput"
+
+
 class RelatedUnitFilter(BaseModel):
     uuids: Optional[List[UUID]] = None
     user_keys: Optional[List[str]] = None
@@ -1325,6 +1376,19 @@ class RelatedUnitFilter(BaseModel):
     registration_time: Optional[datetime] = None
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
+    not_: Optional["RelatedUnitFilter"] = Field(alias="not", default=None)
+
+
+class RelatedUnitTerminateInput(BaseModel):
+    from_: Optional[datetime] = Field(alias="from", default=None)
+    to: datetime
+    uuid: UUID
+
+
+class RelatedUnitUpdateInput(BaseModel):
+    uuid: UUID
+    user_key: Optional[str] = None
+    validity: "RAValidityInput"
 
 
 class RelatedUnitsUpdateInput(BaseModel):
@@ -1354,6 +1418,7 @@ class RoleBindingFilter(BaseModel):
     registration: Optional["RoleRegistrationFilter"] = None
     ituser: Optional["ITUserFilter"] = None
     role: Optional["ClassFilter"] = None
+    not_: Optional["RoleBindingFilter"] = Field(alias="not", default=None)
 
 
 class RoleBindingTerminateInput(BaseModel):
@@ -1419,6 +1484,7 @@ class UuidsBoundClassFilter(BaseModel):
     it_system: Optional["ITSystemFilter"] = None
     owner: Optional["ClassOwnerFilter"] = None
     scope: Optional[List[str]] = None
+    not_: Optional["ClassFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundEmployeeFilter(BaseModel):
@@ -1431,6 +1497,9 @@ class UuidsBoundEmployeeFilter(BaseModel):
     cpr_numbers: Optional[List[CPRNumber]] = None
     owner: Optional["OwnerFilter"] = None
     ituser: Optional["ITUserFilter"] | UnsetType = UNSET
+    manager_role: Optional["ManagerFilter"] | UnsetType = UNSET
+    engagement: Optional["EngagementFilter"] | UnsetType = UNSET
+    not_: Optional["EmployeeFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundEngagementFilter(BaseModel):
@@ -1448,6 +1517,7 @@ class UuidsBoundEngagementFilter(BaseModel):
     explicit_manager: Optional["ManagerFilter"] | UnsetType = UNSET
     ituser: Optional["ITUserFilter"] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["EngagementFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundFacetFilter(BaseModel):
@@ -1459,6 +1529,7 @@ class UuidsBoundFacetFilter(BaseModel):
     parent: Optional["FacetFilter"] = None
     parents: Optional[List[UUID]] = None
     parent_user_keys: Optional[List[str]] = None
+    not_: Optional["FacetFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundITSystemFilter(BaseModel):
@@ -1467,6 +1538,7 @@ class UuidsBoundITSystemFilter(BaseModel):
     to_date: Optional[datetime] | UnsetType = UNSET
     registration_time: Optional[datetime] = None
     registration: Optional["ITSystemRegistrationFilter"] = None
+    not_: Optional["ITSystemFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundITUserFilter(BaseModel):
@@ -1486,6 +1558,7 @@ class UuidsBoundITUserFilter(BaseModel):
     external_ids: Optional[List[str]] | UnsetType = UNSET
     binding_types: Optional[List[str]] = None
     primary: Optional["ClassFilter"] | UnsetType = UNSET
+    not_: Optional["ITUserFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundLeaveFilter(BaseModel):
@@ -1498,6 +1571,7 @@ class UuidsBoundLeaveFilter(BaseModel):
     org_unit: Optional["OrganisationUnitFilter"] = None
     org_units: Optional[List[UUID]] = None
     registration: Optional["LeaveRegistrationFilter"] = None
+    not_: Optional["LeaveFilter"] = Field(alias="not", default=None)
 
 
 class UuidsBoundOrganisationUnitFilter(BaseModel):
@@ -1518,6 +1592,7 @@ class UuidsBoundOrganisationUnitFilter(BaseModel):
     ancestor: Optional["OrganisationUnitFilter"] | UnsetType = UNSET
     engagement: Optional["EngagementFilter"] = None
     owner: Optional["OwnerFilter"] = None
+    not_: Optional["OrganisationUnitFilter"] = Field(alias="not", default=None)
 
 
 class ValidityInput(BaseModel):
@@ -1651,7 +1726,10 @@ PolicyWriteRuleInput.update_forward_refs()
 RAOpenValidityInput.update_forward_refs()
 RAValidityInput.update_forward_refs()
 RegistrationFilter.update_forward_refs()
+RelatedUnitCreateInput.update_forward_refs()
 RelatedUnitFilter.update_forward_refs()
+RelatedUnitTerminateInput.update_forward_refs()
+RelatedUnitUpdateInput.update_forward_refs()
 RelatedUnitsUpdateInput.update_forward_refs()
 RoleBindingCreateInput.update_forward_refs()
 RoleBindingFilter.update_forward_refs()

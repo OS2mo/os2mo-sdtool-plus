@@ -63,7 +63,6 @@ from .enums import AccessLogModel
 from .enums import Collection
 from .enums import FileStore
 from .enums import GraphQLVersion
-from .enums import HardcodedActor
 from .enums import Mutator
 from .enums import OwnerInferencePriority
 from .enums import PolicySelectorKind
@@ -104,6 +103,9 @@ from .get_engagement_timeline import GetEngagementTimelineEngagementsObjects
 from .get_engagement_timeline import GetEngagementTimelineEngagementsObjectsValidities
 from .get_engagement_timeline import (
     GetEngagementTimelineEngagementsObjectsValiditiesExplicitManager,
+)
+from .get_engagement_timeline import (
+    GetEngagementTimelineEngagementsObjectsValiditiesTitle,
 )
 from .get_engagement_timeline import (
     GetEngagementTimelineEngagementsObjectsValiditiesValidity,
@@ -326,8 +328,11 @@ from .input_types import PolicyWriteRuleInput
 from .input_types import RAOpenValidityInput
 from .input_types import RAValidityInput
 from .input_types import RegistrationFilter
+from .input_types import RelatedUnitCreateInput
 from .input_types import RelatedUnitFilter
 from .input_types import RelatedUnitsUpdateInput
+from .input_types import RelatedUnitTerminateInput
+from .input_types import RelatedUnitUpdateInput
 from .input_types import RoleBindingCreateInput
 from .input_types import RoleBindingFilter
 from .input_types import RolebindingRuleCreateInput
@@ -491,6 +496,7 @@ __all__ = [
     "GetEngagementTimelineEngagementsObjects",
     "GetEngagementTimelineEngagementsObjectsValidities",
     "GetEngagementTimelineEngagementsObjectsValiditiesExplicitManager",
+    "GetEngagementTimelineEngagementsObjectsValiditiesTitle",
     "GetEngagementTimelineEngagementsObjectsValiditiesValidity",
     "GetEngagementUuids",
     "GetEngagementUuidsEngagements",
@@ -581,7 +587,6 @@ __all__ = [
     "GraphQLClientHttpError",
     "GraphQLVersion",
     "GraphQlClientInvalidResponseError",
-    "HardcodedActor",
     "HealthFilter",
     "ITAssociationCreateInput",
     "ITAssociationTerminateInput",
@@ -661,7 +666,10 @@ __all__ = [
     "RefreshEngagementsEngagementRefresh",
     "RefreshEngagementsEngagementRefreshPageInfo",
     "RegistrationFilter",
+    "RelatedUnitCreateInput",
     "RelatedUnitFilter",
+    "RelatedUnitTerminateInput",
+    "RelatedUnitUpdateInput",
     "RelatedUnitsUpdateInput",
     "RerunEvents",
     "RerunEventsEventRerun",

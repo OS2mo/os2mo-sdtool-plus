@@ -43,6 +43,7 @@ class GetEngagementTimelineEngagementsObjectsValidities(BaseModel):
     explicit_manager: Optional[
         "GetEngagementTimelineEngagementsObjectsValiditiesExplicitManager"
     ]
+    title: Optional["GetEngagementTimelineEngagementsObjectsValiditiesTitle"]
 
 
 class GetEngagementTimelineEngagementsObjectsValiditiesValidity(BaseModel):
@@ -54,9 +55,14 @@ class GetEngagementTimelineEngagementsObjectsValiditiesExplicitManager(BaseModel
     uuid: UUID
 
 
+class GetEngagementTimelineEngagementsObjectsValiditiesTitle(BaseModel):
+    uuid: UUID
+
+
 GetEngagementTimeline.update_forward_refs()
 GetEngagementTimelineEngagements.update_forward_refs()
 GetEngagementTimelineEngagementsObjects.update_forward_refs()
 GetEngagementTimelineEngagementsObjectsValidities.update_forward_refs()
 GetEngagementTimelineEngagementsObjectsValiditiesValidity.update_forward_refs()
 GetEngagementTimelineEngagementsObjectsValiditiesExplicitManager.update_forward_refs()
+GetEngagementTimelineEngagementsObjectsValiditiesTitle.update_forward_refs()
